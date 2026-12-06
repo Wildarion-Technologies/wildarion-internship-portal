@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: wildarion-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CERT_UNLOCK_DATE
+        value: 2027-01-01T00:00:00+05:30

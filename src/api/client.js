@@ -1,6 +1,8 @@
+import { staticApi } from "./staticFallback.js";
+
 const DEFAULT_TIMEOUT_MS = 15000;
 const IS_GITHUB_PAGES = typeof window !== "undefined" && window.location.hostname.endsWith("github.io");
-const API_BASE = IS_GITHUB_PAGES ? "https://wiladrionbackend.netlify.app" : "";
+const API_BASE = import.meta.env.VITE_API_BASE || "";
 
 async function request(url, options = {}) {
   const controller = new AbortController();
@@ -31,7 +33,7 @@ async function request(url, options = {}) {
   }
 }
 
-export const api = {
+export const api = IS_GITHUB_PAGES && !API_BASE ? staticApi : {
   getPublicDomains() {
     return request("/api/public/domains");
   },
