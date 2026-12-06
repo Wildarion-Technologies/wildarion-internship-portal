@@ -118,13 +118,21 @@ export function toSafeUser(user) {
   };
 }
 
+export function extractAuthToken(req) {
+  const authHeader = req.headers?.authorization;
+  if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
+    return authHeader.slice(7).trim();
+  }
+  return req.cookies?.[CONFIG.SESSION_COOKIE];
+}
+
 /**
  * Express middleware: require a valid authenticated session.
  */
 export function requireAuth(getDb) {
   return async (req, res, next) => {
     try {
-      const token = req.cookies?.[CONFIG.SESSION_COOKIE];
+      const token = extractAuthToken(req);
       const session = verifySessionToken(token);
       if (!session) {
         return res.status(401).json({ error: "Authentication required." });

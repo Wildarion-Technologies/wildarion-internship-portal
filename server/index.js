@@ -48,7 +48,7 @@ export function createApp() {
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Access-Control-Allow-Credentials", "true");
       res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,DELETE,OPTIONS");
-      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     }
     if (req.method === "OPTIONS") {
       return res.sendStatus(204);
@@ -99,6 +99,14 @@ export function createApp() {
     app.use(express.static(CONFIG.DIST_DIR, { maxAge: "1h" }));
     app.get("*", (_req, res) => {
       res.sendFile(path.join(CONFIG.DIST_DIR, "index.html"));
+    });
+  } else {
+    app.get("/", (_req, res) => {
+      res.json({
+        ok: true,
+        service: "Wildarion Internship Backend API",
+        frontend: "https://sarveshmsm15.github.io/wildarion-internship-portal/"
+      });
     });
   }
 

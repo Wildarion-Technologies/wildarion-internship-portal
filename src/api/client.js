@@ -3,15 +3,40 @@ import { staticApi } from "./staticFallback.js";
 const DEFAULT_TIMEOUT_MS = 15000;
 const IS_GITHUB_PAGES = typeof window !== "undefined" && window.location.hostname.endsWith("github.io");
 const API_BASE = import.meta.env.VITE_API_BASE || (IS_GITHUB_PAGES ? "https://wildarion-backend.onrender.com" : "");
+const TOKEN_KEY = "wld_auth_token_v1";
+
+function getAuthToken() {
+  try {
+    return sessionStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function setAuthToken(token) {
+  try {
+    if (token) sessionStorage.setItem(TOKEN_KEY, token);
+    else sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // ignore storage restrictions
+  }
+}
 
 async function request(url, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), options.timeoutMs || DEFAULT_TIMEOUT_MS);
 
+  const token = getAuthToken();
+  const headers = { ...(options.headers || {}) };
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   try {
     const res = await fetch(`${API_BASE}${url}`, {
       credentials: "include",
       ...options,
+      headers,
       signal: controller.signal
     });
 
@@ -40,14 +65,17 @@ export const api = {
   getMe() {
     return request("/api/auth/me");
   },
-  login(username, password) {
-    return request("/api/auth/login", {
+  async login(username, password) {
+    const data = await request("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password })
     });
+    if (data?.token) setAuthToken(data.token);
+    return data;
   },
-  logout() {
+  async logout() {
+    setAuthToken("");
     return request("/api/auth/logout", { method: "POST" });
   },
   getDashboard() {

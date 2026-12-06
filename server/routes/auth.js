@@ -6,6 +6,7 @@ import {
   verifyPassword,
   signSessionToken,
   verifySessionToken,
+  extractAuthToken,
   toSafeUser,
   VALIDATORS,
   sanitizeString
@@ -45,7 +46,7 @@ router.post("/login", loginLimiter, async (req, res) => {
       path: "/"
     });
 
-    res.json({ user: toSafeUser(user) });
+    res.json({ user: toSafeUser(user), token });
   } catch {
     res.status(500).json({ error: "Login service temporarily unavailable." });
   }
@@ -58,7 +59,7 @@ router.post("/logout", (req, res) => {
 
 router.get("/me", async (req, res) => {
   try {
-    const token = req.cookies?.[CONFIG.SESSION_COOKIE];
+    const token = extractAuthToken(req);
     const session = verifySessionToken(token);
     if (!session) {
       return res.status(200).json({ user: null });
@@ -69,7 +70,7 @@ router.get("/me", async (req, res) => {
       res.clearCookie(CONFIG.SESSION_COOKIE, { path: "/" });
       return res.status(200).json({ user: null });
     }
-    res.json({ user: toSafeUser(user) });
+    res.json({ user: toSafeUser(user), token });
   } catch {
     res.status(200).json({ user: null });
   }
