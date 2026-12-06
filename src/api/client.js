@@ -1,4 +1,7 @@
+import { staticApi } from "./staticFallback.js";
+
 const DEFAULT_TIMEOUT_MS = 15000;
+const IS_STATIC_HOST = typeof window !== "undefined" && window.location.hostname.endsWith("github.io");
 
 async function request(url, options = {}) {
   const controller = new AbortController();
@@ -29,7 +32,7 @@ async function request(url, options = {}) {
   }
 }
 
-export const api = {
+export const api = IS_STATIC_HOST ? staticApi : {
   getPublicDomains() {
     return request("/api/public/domains");
   },
