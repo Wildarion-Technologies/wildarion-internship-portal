@@ -27,7 +27,6 @@ export const BOOK_SPREADS = [
       kicker: "WILDARION TECHNOLOGIES",
       heading: "Internship\nHandbook",
       body: [
-        "Program Window: Nov 6 — Jan 1.",
         "4 Weekly Website Projects per intern across 6 unique team tracks (72-project library).",
         "Code inside your project folder, push to GitHub, and submit your GitHub Pages live link."
       ]
@@ -119,10 +118,10 @@ export const BOOK_SPREADS = [
     },
     right: {
       kicker: "CERTIFICATION",
-      heading: "Anti-Screenshot\n& Jan 1 Unlock",
+      heading: "Anti-Screenshot\nProtected",
       body: [
         "Protected against screenshots with dynamic watermarks.",
-        "Delivered via Email, WhatsApp & Website. Downloads unlock January 1."
+        "Delivered via Email, WhatsApp & Website upon Admin approval."
       ]
     }
   }

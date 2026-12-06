@@ -69,7 +69,7 @@ export async function renderInternPortal(container, { onLogout, onBackToShowcase
               <p style="color:var(--ink-muted);font-size:0.86rem;margin:0.4rem 0 0;">${escapeHtml(domain.summary)}</p>
             </div>
             <div>
-              <p class="ending-kicker" style="text-align:left;margin-bottom:0.35rem;">WEEKLY PROJECTS (NOV 6 — JAN 1)</p>
+              <p class="ending-kicker" style="text-align:left;margin-bottom:0.35rem;">WEEKLY PROJECTS</p>
               <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.45rem;">
                 <strong>${progress.submitted} / ${progress.total} Weekly Projects Submitted</strong>
                 <span>${progress.percent}%</span>
@@ -277,7 +277,7 @@ export async function renderInternPortal(container, { onLogout, onBackToShowcase
             <div>
               <h2 style="font-family:var(--font-serif);font-size:1.85rem;font-weight:400;margin:0 0 0.35rem;">Internship Certificate</h2>
               <p style="color:var(--ink-muted);font-size:0.9rem;margin:0;">
-                Submit all ${progress.total} weekly GitHub Pages links and receive <strong>Admin Approval</strong> to open your certificate. Downloads unlock on <strong>January 1</strong>.
+                Submit all ${progress.total} weekly GitHub Pages links and receive <strong>Admin Approval</strong> to open and download your certificate.
               </p>
             </div>
             <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
@@ -292,9 +292,9 @@ export async function renderInternPortal(container, { onLogout, onBackToShowcase
                           : "Open / Claim Certificate →"
                       }
                     </button>`
-                  : `<a class="btn-primary" style="text-decoration:none;${unlocked ? "" : "pointer-events:none;opacity:0.5;"}"
-                      href="${unlocked ? "/api/intern/certificate/download" : "#"}">
-                      ${unlocked ? "Download Certificate ↓" : "Download Locked Until Jan 1"}
+                  : `<a class="btn-primary" style="text-decoration:none;${adminApproved ? "" : "pointer-events:none;opacity:0.5;"}"
+                      href="${adminApproved ? "/api/intern/certificate/download" : "#"}">
+                      ${adminApproved ? "Download Certificate ↓" : "Awaiting Admin Approval"}
                     </a>`
               }
             </div>

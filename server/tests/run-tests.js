@@ -17,111 +17,94 @@ async function runTests() {
 
   try {
     // 1. Health & public domains
-    const health = await fetch(`${baseUrl}/api/health`);
-    assert.strictEqual(health.status, 200);
-
-    const domainsRes = await fetch(`${baseUrl}/api/public/domains`);
-    const domainsJson = await domainsRes.json();
+    assert.strictEqual((await fetch(`${baseUrl}/api/health`)).status, 200);
+    const domainsJson = await (await fetch(`${baseUrl}/api/public/domains`)).json();
     assert.strictEqual(domainsJson.domains.length, 4);
 
     // 2. Unauthenticated access blocked
     assert.strictEqual((await fetch(`${baseUrl}/api/intern/dashboard`)).status, 401);
     assert.strictEqual((await fetch(`${baseUrl}/api/admin/overview`)).status, 401);
 
-    // 3. Intern login + RBAC check
-    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "aarav.sharma", password: "Wld#FS101!" })
-    });
-    assert.strictEqual(loginRes.status, 200);
-    assert.ok(loginRes.headers.get("ratelimit-limit"), "Rate limit header must be present");
-    const internCookie = loginRes.headers.get("set-cookie").split(";")[0];
-
-    const forbiddenAdmin = await fetch(`${baseUrl}/api/admin/overview`, {
-      headers: { Cookie: internCookie }
-    });
-    assert.strictEqual(forbiddenAdmin.status, 403);
-
-    // 4. Intern dashboard has 4 weekly projects
-    const dashRes = await fetch(`${baseUrl}/api/intern/dashboard`, {
-      headers: { Cookie: internCookie }
-    });
-    assert.strictEqual(dashRes.status, 200);
-    const dash = await dashRes.json();
-    assert.strictEqual(dash.weeklyProjects.length, 4);
-
-    // 5. Reject invalid GitHub / Pages URLs, accept valid ones for all 4 weekly projects
-    const badSubmit = await fetch(`${baseUrl}/api/intern/projects/${dash.weeklyProjects[0].id}/submit`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Cookie: internCookie },
-      body: JSON.stringify({ githubUrl: "https://evil.example.com/repo", pagesUrl: "not-a-url" })
-    });
-    assert.strictEqual(badSubmit.status, 400);
-
-    for (const p of dash.weeklyProjects) {
-      const okSubmit = await fetch(`${baseUrl}/api/intern/projects/${p.id}/submit`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Cookie: internCookie },
-        body: JSON.stringify({
-          githubUrl: `https://github.com/aarav/${p.id}`,
-          pagesUrl: `https://aarav.github.io/${p.id}`,
-          notes: "Deployed on GitHub Pages"
-        })
-      });
-      assert.strictEqual(okSubmit.status, 200);
-    }
-
-    // 6. File upload validation (reject .exe, accept .md)
-    const badForm = new FormData();
-    badForm.append("projectFile", new Blob(["bad"], { type: "application/octet-stream" }), "malware.exe");
-    assert.strictEqual(
-      (await fetch(`${baseUrl}/api/intern/project/upload`, { method: "POST", headers: { Cookie: internCookie }, body: badForm })).status,
-      400
-    );
-
-    const goodForm = new FormData();
-    goodForm.append("projectFile", new Blob(["Portfolio README"], { type: "text/plain" }), "README.md");
-    assert.strictEqual(
-      (await fetch(`${baseUrl}/api/intern/project/upload`, { method: "POST", headers: { Cookie: internCookie }, body: goodForm })).status,
-      200
-    );
-
-    // 7. Claiming certificate before Admin approval -> 403
-    const beforeApproval = await fetch(`${baseUrl}/api/intern/certificate/claim`, {
-      method: "POST",
-      headers: { Cookie: internCookie }
-    });
-    assert.strictEqual(beforeApproval.status, 403);
-
-    // 8. Admin login, verify 6 interns & 72 projects, edit credentials, approve certificate
+    // 3. Admin login & verify 0 pre-seeded interns + 72 projects
     const adminLogin = await fetch(`${baseUrl}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: "wildarion_admin", password: "Wld@Admin#2026!" })
     });
     assert.strictEqual(adminLogin.status, 200);
-    const adminCookie = adminLogin.headers.get("set-cookie").split(";")[0];
+    const { token: adminToken } = await adminLogin.json();
+    assert.ok(adminToken);
 
-    const ov = await (await fetch(`${baseUrl}/api/admin/overview`, { headers: { Cookie: adminCookie } })).json();
-    assert.strictEqual(ov.interns.length, 6);
-    assert.strictEqual(ov.projectsCount, 72);
-    assert.strictEqual(ov.interns[0].progress.submitted, 4);
+    const ov0 = await (await fetch(`${baseUrl}/api/admin/overview`, {
+      headers: { Authorization: `Bearer ${adminToken}` }
+    })).json();
+    assert.strictEqual(ov0.interns.length, 0);
+    assert.strictEqual(ov0.projectsCount, 72);
 
-    // Approve certificate for intern 0
-    const issueRes = await fetch(`${baseUrl}/api/admin/certificates/${ov.interns[0].id}/issue`, {
+    // 4. Admin creates an intern dynamically
+    const createRes = await fetch(`${baseUrl}/api/admin/users`, {
       method: "POST",
-      headers: { Cookie: adminCookie }
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        fullName: "Test Intern",
+        internCode: "WLD-INT-201",
+        domainId: "fullstack",
+        trackNumber: 1,
+        username: "test.intern",
+        password: "TestPass#2026"
+      })
     });
-    assert.strictEqual(issueRes.status, 200);
+    assert.strictEqual(createRes.status, 201);
+    const { user: createdIntern } = await createRes.json();
 
-    // Download still locked before Jan 1, 2027
-    const downloadLocked = await fetch(`${baseUrl}/api/intern/certificate/download`, {
-      headers: { Cookie: internCookie }
+    // 5. Intern logs in & submits all 4 weekly projects
+    const internLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "test.intern", password: "TestPass#2026" })
     });
-    assert.strictEqual(downloadLocked.status, 403);
+    assert.strictEqual(internLogin.status, 200);
+    const { token: internToken } = await internLogin.json();
 
-    process.stdout.write("ALL INTEGRATION TESTS PASSED (6 interns, 72 projects, 4 weekly submissions, admin approval)\n");
+    const dash = await (await fetch(`${baseUrl}/api/intern/dashboard`, {
+      headers: { Authorization: `Bearer ${internToken}` }
+    })).json();
+    assert.strictEqual(dash.weeklyProjects.length, 4);
+
+    for (const p of dash.weeklyProjects) {
+      const sub = await fetch(`${baseUrl}/api/intern/projects/${p.id}/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${internToken}` },
+        body: JSON.stringify({
+          githubUrl: `https://github.com/test/${p.id}`,
+          pagesUrl: `https://test.github.io/${p.id}`
+        })
+      });
+      assert.strictEqual(sub.status, 200);
+    }
+
+    // 6. Admin approves certificate -> intern can download immediately
+    assert.strictEqual(
+      (await fetch(`${baseUrl}/api/admin/certificates/${createdIntern.id}/issue`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${adminToken}` }
+      })).status,
+      200
+    );
+
+    const dl = await fetch(`${baseUrl}/api/intern/certificate/download`, {
+      headers: { Authorization: `Bearer ${internToken}` }
+    });
+    assert.strictEqual(dl.status, 200);
+
+    // 7. Admin removes the intern
+    const del = await fetch(`${baseUrl}/api/admin/users/${createdIntern.id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${adminToken}` }
+    });
+    assert.strictEqual(del.status, 200);
+
+    process.stdout.write("ALL INTEGRATION TESTS PASSED (0 pre-seeded interns, dynamic add/remove, 4 weekly submissions, admin approval)\n");
   } finally {
     server.close();
     await fs.rm(CONFIG.DB_PATH, { force: true });

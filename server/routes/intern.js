@@ -80,10 +80,7 @@ router.get("/dashboard", async (req, res) => {
         percent: totalCount ? Math.round((submittedCount / totalCount) * 100) : 0
       },
       schedule: {
-        start: CONFIG.INTERNSHIP_START,
-        end: CONFIG.INTERNSHIP_END,
-        certUnlockDate: CONFIG.CERT_UNLOCK_DATE,
-        certUnlocked: isCertificateUnlocked()
+        certUnlocked: Boolean(user.certificate?.approvedByAdmin && user.certificate?.claimed)
       }
     });
   } catch {
@@ -288,11 +285,6 @@ router.get("/certificate/download", async (req, res) => {
     if (!user.certificate?.approvedByAdmin || !user.certificate?.claimed) {
       return res.status(403).json({ error: "Certificate must be approved by Admin and claimed first." });
     }
-    if (!isCertificateUnlocked()) {
-      return res.status(403).json({
-        error: "Certificate downloads unlock on January 1, 2027. You can preview it now and download after January 1."
-      });
-    }
 
     const db = await getDb();
     const domain = db.domains.find((d) => d.id === user.domainId);
@@ -305,7 +297,7 @@ router.get("/certificate/download", async (req, res) => {
       <text x="80" y="385" font-family="Georgia, serif" font-size="48" fill="#d0001b">${user.fullName}</text>
       <text x="80" y="455" font-family="Arial, sans-serif" font-size="22" fill="#222">Intern ID: ${user.internCode}  •  Domain: ${domain?.name || user.domainId}</text>
       <text x="80" y="510" font-family="Arial, sans-serif" font-size="20" fill="#444">Successfully completed all 4 weekly website projects and GitHub Pages deployments.</text>
-      <text x="80" y="720" font-family="monospace" font-size="18" fill="#555">Certificate ID: ${user.certificate.certificateId}  •  Issued: 2027-01-01</text>
+      <text x="80" y="720" font-family="monospace" font-size="18" fill="#555">Certificate ID: ${user.certificate.certificateId}  •  Verified by Wildarion</text>
     </svg>`;
 
     res.setHeader("Content-Type", "image/svg+xml");

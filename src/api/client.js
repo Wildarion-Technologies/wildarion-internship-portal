@@ -124,6 +124,11 @@ export const api = {
       body: JSON.stringify(payload)
     });
   },
+  deleteUser(id) {
+    return request(`/api/admin/users/${encodeURIComponent(id)}`, {
+      method: "DELETE"
+    });
+  },
   getAdminProjects(trackNumber = "") {
     const q = trackNumber ? `?trackNumber=${encodeURIComponent(trackNumber)}` : "";
     return request(`/api/admin/projects${q}`);

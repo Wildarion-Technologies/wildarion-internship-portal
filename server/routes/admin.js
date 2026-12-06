@@ -166,6 +166,22 @@ router.patch("/users/:id/credentials", async (req, res) => {
   }
 });
 
+router.delete("/users/:id", async (req, res) => {
+  try {
+    const userId = sanitizeString(req.params.id, 64);
+    const deleted = await updateDb((db) => {
+      const idx = db.users.findIndex((u) => u.id === userId && u.role === "user");
+      if (idx === -1) return false;
+      db.users.splice(idx, 1);
+      return true;
+    });
+    if (!deleted) return res.status(404).json({ error: "Intern not found." });
+    res.json({ ok: true });
+  } catch {
+    res.status(500).json({ error: "Failed to remove intern." });
+  }
+});
+
 router.get("/projects", async (req, res) => {
   try {
     const db = await getDb();

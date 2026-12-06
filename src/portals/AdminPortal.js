@@ -155,6 +155,7 @@ export async function renderAdminPortal(container, { onLogout, onBackToShowcase,
                       <input class="input" data-field="username" value="${escapeHtml(u.username)}" style="width:130px;padding:0.45rem 0.6rem;" aria-label="Username" />
                       <input class="input" data-field="password" type="text" placeholder="New password" style="width:130px;padding:0.45rem 0.6rem;" aria-label="New password" />
                       <button type="button" class="btn-primary btn-sm" data-save-user="${escapeHtml(u.id)}">Save</button>
+                      <button type="button" class="btn-ghost btn-sm" data-delete-user="${escapeHtml(u.id)}">Remove</button>
                     </div>
                   </td>
                 </tr>`
@@ -188,6 +189,19 @@ export async function renderAdminPortal(container, { onLogout, onBackToShowcase,
           try {
             await api.updateUserCredentials(userId, { username, password: password || undefined, domainId });
             notify("Intern credentials updated.");
+            await loadAll();
+            render();
+          } catch (err) {
+            notify(err.message, true);
+          }
+        });
+      });
+
+      body.querySelectorAll("[data-delete-user]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await api.deleteUser(btn.dataset.deleteUser);
+            notify("Intern removed.");
             await loadAll();
             render();
           } catch (err) {

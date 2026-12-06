@@ -2,10 +2,10 @@ const LEGAL_DOCS = {
   terms: {
     title: "Terms & Conditions — Wildarion Internship Program",
     body: [
-      "1. Program Window: The Wildarion Technologies Internship runs from November 6 to January 1 across four domains: Full-Stack Web Development, AI & Computer Vision, Mobile App Development, and UI/UX & Motion Design.",
+      "1. Program Overview: The Wildarion Technologies Internship spans four domains: Full-Stack Web Development, AI & Computer Vision, Mobile App Development, and UI/UX & Motion Design.",
       "2. Weekly Project Deliverables: Each intern is assigned 4 weekly website design & engineering projects (Personal Portfolio Website, Interactive Resume Builder, and two Resume-Ready Domain Projects) inside their project folder.",
       "3. GitHub & GitHub Pages Submission: Interns must push their original code to GitHub and submit both the GitHub repository URL and live GitHub Pages URL for all 4 weekly projects.",
-      "4. Admin Approval & Anti-Screenshot Policy: Certificates are unlocked only after all 4 weekly project links are submitted and approved by the Wildarion Admin. Official certificate downloads unlock on January 1. Certificate previews are watermarked and protected against screenshots.",
+      "4. Admin Approval & Anti-Screenshot Policy: Certificates are unlocked only after all 4 weekly project links are submitted and approved by the Wildarion Admin. Certificate previews are watermarked and protected against screenshots.",
       "5. Account Security: Credentials are issued per individual intern. Sharing accounts or attempting to bypass role-based access controls results in immediate disqualification."
     ]
   },

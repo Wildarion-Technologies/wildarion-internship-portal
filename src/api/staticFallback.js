@@ -3,13 +3,7 @@ const STORE_KEY = "wld_static_store_v1";
 const SESSION_KEY = "wld_static_session_v1";
 
 const SEED_USERS = [
-  { id: "usr_admin_1", internCode: "WLD-ADMIN-01", username: "wildarion_admin", password: "Wld@Admin#2026!", fullName: "Wildarion Program Director", role: "admin", domainId: "fullstack", trackNumber: 0 },
-  { id: "usr_intern_1", internCode: "WLD-INT-101", username: "aarav.sharma", password: "Wld#FS101!", fullName: "Aarav Sharma", role: "user", domainId: "fullstack", trackNumber: 1 },
-  { id: "usr_intern_2", internCode: "WLD-INT-102", username: "priya.nair", password: "Wld#AI102!", fullName: "Priya Nair", role: "user", domainId: "ai-cv", trackNumber: 2 },
-  { id: "usr_intern_3", internCode: "WLD-INT-103", username: "rohan.verma", password: "Wld#MB103!", fullName: "Rohan Verma", role: "user", domainId: "mobile", trackNumber: 3 },
-  { id: "usr_intern_4", internCode: "WLD-INT-104", username: "ananya.iyer", password: "Wld#UX104!", fullName: "Ananya Iyer", role: "user", domainId: "ui-ux", trackNumber: 4 },
-  { id: "usr_intern_5", internCode: "WLD-INT-105", username: "karthik.rajan", password: "Wld#FS105!", fullName: "Karthik Rajan", role: "user", domainId: "fullstack", trackNumber: 5 },
-  { id: "usr_intern_6", internCode: "WLD-INT-106", username: "meera.krishnan", password: "Wld#UX106!", fullName: "Meera Krishnan", role: "user", domainId: "ui-ux", trackNumber: 6 }
+  { id: "usr_admin_1", internCode: "WLD-ADMIN-01", username: "wildarion_admin", password: "Wld@Admin#2026!", fullName: "Wildarion Program Director", role: "admin", domainId: "fullstack", trackNumber: 0 }
 ];
 
 const DOMAINS = [
