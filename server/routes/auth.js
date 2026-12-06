@@ -39,7 +39,7 @@ router.post("/login", loginLimiter, async (req, res) => {
     const token = signSessionToken({ id: user.id, role: user.role });
     res.cookie(CONFIG.SESSION_COOKIE, token, {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: CONFIG.IS_PROD ? "none" : "lax",
       secure: CONFIG.IS_PROD,
       maxAge: CONFIG.SESSION_TTL_MS,
       path: "/"

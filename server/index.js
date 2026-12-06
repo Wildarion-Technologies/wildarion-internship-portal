@@ -36,6 +36,26 @@ export function createApp() {
   app.use(cookieParser());
   app.use(express.json({ limit: "256kb" }));
 
+  // Allow GitHub Pages frontend to call Netlify backend with credentials
+  const ALLOWED_ORIGINS = new Set([
+    "https://sarveshmsm15.github.io",
+    "http://localhost:5173",
+    "http://localhost:4000"
+  ]);
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && ALLOWED_ORIGINS.has(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Access-Control-Allow-Credentials", "true");
+      res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,DELETE,OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    }
+    if (req.method === "OPTIONS") {
+      return res.sendStatus(204);
+    }
+    next();
+  });
+
   const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 300,

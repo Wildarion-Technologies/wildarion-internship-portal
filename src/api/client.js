@@ -1,14 +1,13 @@
-import { staticApi } from "./staticFallback.js";
-
 const DEFAULT_TIMEOUT_MS = 15000;
-const IS_STATIC_HOST = typeof window !== "undefined" && window.location.hostname.endsWith("github.io");
+const IS_GITHUB_PAGES = typeof window !== "undefined" && window.location.hostname.endsWith("github.io");
+const API_BASE = IS_GITHUB_PAGES ? "https://wiladrionbackend.netlify.app" : "";
 
 async function request(url, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), options.timeoutMs || DEFAULT_TIMEOUT_MS);
 
   try {
-    const res = await fetch(url, {
+    const res = await fetch(`${API_BASE}${url}`, {
       credentials: "include",
       ...options,
       signal: controller.signal
@@ -32,7 +31,7 @@ async function request(url, options = {}) {
   }
 }
 
-export const api = IS_STATIC_HOST ? staticApi : {
+export const api = {
   getPublicDomains() {
     return request("/api/public/domains");
   },
