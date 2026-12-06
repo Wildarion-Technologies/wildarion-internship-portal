@@ -2,7 +2,7 @@ import { staticApi } from "./staticFallback.js";
 
 const DEFAULT_TIMEOUT_MS = 15000;
 const IS_GITHUB_PAGES = typeof window !== "undefined" && window.location.hostname.endsWith("github.io");
-const API_BASE = import.meta.env.VITE_API_BASE || "";
+const API_BASE = import.meta.env.VITE_API_BASE || (IS_GITHUB_PAGES ? "https://wildarion-backend.onrender.com" : "");
 
 async function request(url, options = {}) {
   const controller = new AbortController();
@@ -33,7 +33,7 @@ async function request(url, options = {}) {
   }
 }
 
-export const api = IS_GITHUB_PAGES && !API_BASE ? staticApi : {
+export const api = {
   getPublicDomains() {
     return request("/api/public/domains");
   },
