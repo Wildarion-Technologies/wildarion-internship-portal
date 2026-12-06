@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wildarion Technologies — Internship Portal</title>
+    <meta
+      name="description"
+      content="Wildarion Technologies Internship Program (Nov 6 – Jan 1). Expressive 3D showcase, 30-day domain challenges, project submissions, and verified certification."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- AmberJS-Inspired Scroll-Driven Showcase View -->
+      <div id="showcase-view" class="showcase-view">
+        <div class="scroll-track" id="scroll-track" aria-hidden="true"></div>
+
+        <!-- Fixed Viewport Stage -->
+        <div class="stage" id="stage">
+          <!-- 3D Book Canvas Layer (revealed beneath hero peel) -->
+          <section class="book-stage" id="book-stage" aria-label="Wildarion Internship Guide Book">
+            <div class="book-canvas-wrap" id="book-canvas-wrap"></div>
+            <div class="book-hud">
+              <div class="book-hud-left">
+                <span class="book-spread-label" id="book-spread-label">PREFACE</span>
+                <span class="book-spread-title" id="book-spread-title">Wildarion Internship</span>
+              </div>
+              <div class="book-hud-controls">
+                <button type="button" class="hud-btn" id="book-prev-btn" aria-label="Previous spread">← Prev</button>
+                <button type="button" class="hud-btn" id="book-next-btn" aria-label="Next spread">Next →</button>
+                <button type="button" class="hud-btn hud-btn--primary" id="book-portal-btn">Open Portal →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Hero / Home Surface (peels away in 3D) -->
+          <section class="home-layer" id="home-layer">
+            <div class="home" id="home-surface">
+              <header class="home-header">
+                <a href="#top" class="home-brand" id="home-brand-link">
+                  <span class="brand-dot"></span>
+                  <span>WILDARION TECHNOLOGIES</span>
+                </a>
+                <nav class="home-nav" aria-label="Primary Navigation">
+                  <button type="button" class="nav-link" data-jump-spread="1">Domains</button>
+                  <button type="button" class="nav-link" data-jump-spread="3">Weekly Track</button>
+                  <button type="button" class="nav-link" data-open-legal="terms">Terms</button>
+                  <button type="button" class="nav-link" data-open-legal="cookies">Cookies</button>
+                  <button type="button" class="nav-cta" id="open-login-btn">Intern / Admin Login →</button>
+                </nav>
+              </header>
+
+              <main class="home-main">
+                <div class="home-hero-grid">
+                  <div class="home-wordmark-wrap">
+                    <div class="home-wordmark" id="home-wordmark" aria-label="WILDARION TECHNOLOGIES"></div>
+                    <p class="home-statement">
+                      Expressive engineering internships across Full-Stack Web, AI &amp; Computer Vision, Mobile Apps, and UI/UX &amp; Motion.
+                    </p>
+                    <div class="home-baseline">
+                      <span class="pill">Nov 6 — Jan 1</span>
+                      <span class="pill">4 Weekly Projects</span>
+                      <span class="pill">6 Team Tracks (72 Projects)</span>
+                      <span class="pill">GitHub + Pages Link</span>
+                      <span class="pill pill--accent">Admin-Approved Certificate</span>
+                    </div>
+                  </div>
+                  <div class="home-sculpture" id="home-sculpture" aria-hidden="true"></div>
+                </div>
+              </main>
+
+              <footer class="home-footer">
+                <div class="home-explore-hint" id="home-explore-hint">
+                  <span>Scroll to peel &amp; open the 3D handbook</span>
+                  <span class="hint-arrow">↓</span>
+                </div>
+                <div class="home-footer-links">
+                  <a href="https://wildarion.netlify.app/" target="_blank" rel="noopener noreferrer" class="subtle-link">
+                    wildarion.netlify.app ↗
+                  </a>
+                </div>
+              </footer>
+            </div>
+          </section>
+
+          <!-- Ending + Coral Diagonal Wipe + Circle Portal Reveal -->
+          <section class="ending-layer" id="ending-layer" aria-hidden="true">
+            <div class="diagonal-wipe" id="diagonal-wipe"></div>
+            <div class="ending-card" id="ending-card">
+              <p class="ending-kicker">04 — READY TO BUILD</p>
+              <h2 class="ending-title">Make more. Carry less.</h2>
+              <p class="ending-copy">
+                Sign in with your Wildarion Intern ID or Admin credentials to submit your 4 weekly website projects (Portfolio, Resume Builder &amp; Resume Projects) via GitHub Pages.
+              </p>
+              <div class="ending-actions">
+                <button type="button" class="btn-primary" id="ending-login-btn">Enter Internship Portal →</button>
+                <button type="button" class="btn-ghost" id="ending-top-btn">Back to Top ↑</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Portal View (Login / Intern Workspace / Admin Console) -->
+      <div id="portal-view" class="portal-view" hidden></div>
+
+      <!-- Legal Modals (Terms & Conditions / Cookies Policy) -->
+      <div id="legal-modal-root"></div>
+
+      <!-- Toast Notification Region -->
+      <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
