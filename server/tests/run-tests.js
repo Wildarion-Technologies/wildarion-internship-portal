@@ -83,19 +83,21 @@ async function runTests() {
       assert.strictEqual(sub.status, 200);
     }
 
-    // 6. Admin approves certificate -> intern can download immediately
-    assert.strictEqual(
-      (await fetch(`${baseUrl}/api/admin/certificates/${createdIntern.id}/issue`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${adminToken}` }
-      })).status,
-      200
-    );
+    // 6. Admin uploads custom certificate for intern -> intern can download it
+    const certForm = new FormData();
+    certForm.append("certificateFile", new Blob(["PNGDATA"], { type: "image/png" }), "WLA2612SR-cert.png");
+    const certUploadRes = await fetch(`${baseUrl}/api/admin/certificates/${createdIntern.id}/upload`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: certForm
+    });
+    assert.strictEqual(certUploadRes.status, 200);
 
     const dl = await fetch(`${baseUrl}/api/intern/certificate/download`, {
       headers: { Authorization: `Bearer ${internToken}` }
     });
     assert.strictEqual(dl.status, 200);
+    assert.strictEqual(dl.headers.get("content-type"), "image/png");
 
     // 7. Admin removes the intern
     const del = await fetch(`${baseUrl}/api/admin/users/${createdIntern.id}`, {

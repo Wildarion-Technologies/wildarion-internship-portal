@@ -286,6 +286,15 @@ router.get("/certificate/download", async (req, res) => {
       return res.status(403).json({ error: "Certificate must be approved by Admin and claimed first." });
     }
 
+    const custom = user.certificate?.uploadedCert;
+    if (custom?.dataUrl && custom.dataUrl.includes(",")) {
+      const base64 = custom.dataUrl.split(",")[1];
+      const buffer = Buffer.from(base64, "base64");
+      res.setHeader("Content-Type", custom.mimeType || "application/octet-stream");
+      res.setHeader("Content-Disposition", `attachment; filename="${custom.originalName || `${user.internCode}-Certificate.png`}"`);
+      return res.send(buffer);
+    }
+
     const db = await getDb();
     const domain = db.domains.find((d) => d.id === user.domainId);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840">

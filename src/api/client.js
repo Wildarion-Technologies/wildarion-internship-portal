@@ -156,5 +156,35 @@ export const api = {
     return request(`/api/admin/certificates/${encodeURIComponent(userId)}/issue`, {
       method: "POST"
     });
+  },
+  uploadAdminCertificate(userId, file) {
+    const formData = new FormData();
+    formData.append("certificateFile", file);
+    return request(`/api/admin/certificates/${encodeURIComponent(userId)}/upload`, {
+      method: "POST",
+      body: formData,
+      timeoutMs: 45000
+    });
+  },
+  async downloadCertificate() {
+    const token = getAuthToken();
+    const res = await fetch(`${API_BASE}/api/intern/certificate/download`, {
+      credentials: "include",
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
+    if (!res.ok) {
+      let msg = `Download failed (${res.status}).`;
+      try {
+        const j = await res.json();
+        if (j?.error) msg = j.error;
+      } catch {
+        // ignore
+      }
+      throw new Error(msg);
+    }
+    const blob = await res.blob();
+    const disp = res.headers.get("content-disposition") || "";
+    const match = disp.match(/filename="([^"]+)"/);
+    return { blob, filename: match?.[1] || "Wildarion-Certificate.png" };
   }
 };

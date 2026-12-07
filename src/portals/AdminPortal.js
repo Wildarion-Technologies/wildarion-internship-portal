@@ -303,24 +303,28 @@ export async function renderAdminPortal(container, { onLogout, onBackToShowcase,
     } else if (activeTab === "certificates") {
       body.innerHTML = `
         <div class="card table-wrap" style="margin-bottom:1.5rem;">
-          <h2 style="font-family:var(--font-serif);font-size:1.6rem;font-weight:400;margin:0 0 1rem;">Approve &amp; Issue Intern Certificates</h2>
+          <h2 style="font-family:var(--font-serif);font-size:1.6rem;font-weight:400;margin:0 0 1rem;">Upload &amp; Approve Individual Intern Certificates</h2>
           <table>
             <thead>
-              <tr><th>Intern</th><th>Weekly Projects</th><th>Approval Status</th><th>Certificate ID</th><th>Action</th></tr>
+              <tr><th>Intern</th><th>Weekly Projects</th><th>Uploaded Certificate</th><th>Approval</th><th>Upload &amp; Action</th></tr>
             </thead>
             <tbody>
               ${interns
                 .map(
                   (u) => `
                 <tr>
-                  <td><strong>${escapeHtml(u.fullName)}</strong> (${escapeHtml(u.internCode)})</td>
+                  <td><strong>${escapeHtml(u.fullName)}</strong><br/><span class="pill">${escapeHtml(u.internCode)}</span></td>
                   <td>${u.progress.submitted} / ${u.progress.total}</td>
-                  <td><span class="pill ${u.certificate?.approvedByAdmin ? "pill--accent" : ""}">${u.certificate?.approvedByAdmin ? "Approved ✓" : "Pending Approval"}</span></td>
-                  <td>${u.certificate?.certificateId ? escapeHtml(u.certificate.certificateId) : "Not issued"}</td>
+                  <td style="font-size:0.8rem;">
+                    ${u.certificate?.uploadedCert?.originalName ? `<span class="pill pill--accent">${escapeHtml(u.certificate.uploadedCert.originalName)}</span>` : `<span style="color:var(--ink-muted);">Default template</span>`}
+                  </td>
+                  <td><span class="pill ${u.certificate?.approvedByAdmin ? "pill--accent" : ""}">${u.certificate?.approvedByAdmin ? "Approved ✓" : "Pending"}</span></td>
                   <td>
-                    <button type="button" class="btn-primary btn-sm" data-issue-cert="${escapeHtml(u.id)}">
-                      ${u.certificate?.approvedByAdmin ? "Re-Send Mail & WhatsApp" : "Approve & Open Certificate"}
-                    </button>
+                    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+                      <input type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" data-cert-file="${escapeHtml(u.id)}" style="max-width:190px;font-size:0.78rem;" />
+                      <button type="button" class="btn-primary btn-sm" data-upload-cert="${escapeHtml(u.id)}">Upload &amp; Approve</button>
+                      <button type="button" class="btn-ghost btn-sm" data-issue-cert="${escapeHtml(u.id)}">Approve Only</button>
+                    </div>
                   </td>
                 </tr>`
                 )
@@ -342,6 +346,30 @@ export async function renderAdminPortal(container, { onLogout, onBackToShowcase,
           </ul>
         </div>
       `;
+
+      body.querySelectorAll("[data-upload-cert]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const userId = btn.dataset.uploadCert;
+          const fileInput = body.querySelector(`[data-cert-file="${userId}"]`);
+          const file = fileInput?.files?.[0];
+          if (!file) {
+            notify("Please select a certificate PNG, JPG, or PDF file first.", true);
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = "Uploading...";
+          try {
+            await api.uploadAdminCertificate(userId, file);
+            notify("Custom certificate uploaded & approved!");
+            await loadAll();
+            render();
+          } catch (err) {
+            notify(err.message, true);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
 
       body.querySelectorAll("[data-issue-cert]").forEach((btn) => {
         btn.addEventListener("click", async () => {

@@ -292,10 +292,9 @@ export async function renderInternPortal(container, { onLogout, onBackToShowcase
                           : "Open / Claim Certificate →"
                       }
                     </button>`
-                  : `<a class="btn-primary" style="text-decoration:none;${adminApproved ? "" : "pointer-events:none;opacity:0.5;"}"
-                      href="${adminApproved ? "/api/intern/certificate/download" : "#"}">
+                  : `<button type="button" class="btn-primary" id="download-cert-btn" ${adminApproved ? "" : "disabled"}>
                       ${adminApproved ? "Download Certificate ↓" : "Awaiting Admin Approval"}
-                    </a>`
+                    </button>`
               }
             </div>
           </div>
@@ -311,14 +310,18 @@ export async function renderInternPortal(container, { onLogout, onBackToShowcase
                 .join("")}
             </div>
             <p class="ending-kicker" style="text-align:left;">WILDARION TECHNOLOGIES • ANTI-SCREENSHOT PROTECTED</p>
-            <h3 style="font-family:var(--font-serif);font-size:2.4rem;font-weight:400;margin:0.4rem 0 0.8rem;">Certificate of Internship Completion</h3>
-            <p style="margin:0 0 0.4rem;color:var(--ink-muted);">Awarded to</p>
-            <p style="font-family:var(--font-serif);font-size:2.1rem;color:var(--red);margin:0 0 0.8rem;">${escapeHtml(user.fullName)}</p>
-            <p style="margin:0 0 1rem;">
-              Intern ID: <strong>${escapeHtml(user.internCode)}</strong> &nbsp;•&nbsp;
-              Domain: <strong>${escapeHtml(domain.name)}</strong> &nbsp;•&nbsp;
-              Certificate ID: <strong>${escapeHtml(user.certificate.certificateId)}</strong>
-            </p>
+            ${
+              user.certificate?.uploadedCert?.dataUrl && user.certificate.uploadedCert.mimeType?.startsWith("image/")
+                ? `<img src="${user.certificate.uploadedCert.dataUrl}" alt="Wildarion Certificate" style="width:100%;max-width:820px;border-radius:12px;display:block;margin:0.75rem auto 1rem;pointer-events:none;" draggable="false" />`
+                : `<h3 style="font-family:var(--font-serif);font-size:2.4rem;font-weight:400;margin:0.4rem 0 0.8rem;">Certificate of Internship Completion</h3>
+                  <p style="margin:0 0 0.4rem;color:var(--ink-muted);">Awarded to</p>
+                  <p style="font-family:var(--font-serif);font-size:2.1rem;color:var(--red);margin:0 0 0.8rem;">${escapeHtml(user.fullName)}</p>
+                  <p style="margin:0 0 1rem;">
+                    Intern ID: <strong>${escapeHtml(user.internCode)}</strong> &nbsp;•&nbsp;
+                    Domain: <strong>${escapeHtml(domain.name)}</strong> &nbsp;•&nbsp;
+                    Certificate ID: <strong>${escapeHtml(user.certificate.certificateId)}</strong>
+                  </p>`
+            }
             <p style="font-size:0.82rem;color:var(--ink-muted);margin:0;">
               Note: Screenshots of this certificate are disabled. Official delivery channels: Website Claim, Email, and WhatsApp.
             </p>
@@ -342,6 +345,26 @@ export async function renderInternPortal(container, { onLogout, onBackToShowcase
             : ""
         }
       `;
+
+      body.querySelector("#download-cert-btn")?.addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try {
+          const { blob, filename } = await api.downloadCertificate();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          notify(err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
 
       body.querySelector("#claim-cert-btn")?.addEventListener("click", async (e) => {
         const btn = e.currentTarget;

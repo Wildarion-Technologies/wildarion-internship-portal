@@ -1,7 +1,9 @@
 import crypto from "crypto";
+import path from "path";
 import { Router } from "express";
+import multer from "multer";
 import { CONFIG } from "../config.js";
-import { getDb, updateDb } from "../db.js";
+import { getDb, saveDb, updateDb } from "../db.js";
 import {
   hashPassword,
   requireAdmin,
@@ -15,6 +17,18 @@ const router = Router();
 router.use(requireAuth(getDb));
 router.use(requireAdmin);
 
+const certUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 3 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || "").toLowerCase();
+    if (![".png", ".jpg", ".jpeg", ".webp", ".pdf"].includes(ext)) {
+      return cb(new Error("Unsupported certificate format. Use PNG, JPG, WEBP, or PDF."));
+    }
+    cb(null, true);
+  }
+});
+
 router.get("/overview", async (_req, res) => {
   try {
     const db = await getDb();
@@ -23,7 +37,10 @@ router.get("/overview", async (_req, res) => {
     const interns = db.users
       .filter((u) => u.role === "user")
       .map((u) => {
-        const assigned = (u.assignedProjectIds || []).map((id) => projectMap.get(id)).filter(Boolean);
+        let assigned = (u.assignedProjectIds || []).map((id) => projectMap.get(id)).filter(Boolean);
+        if (assigned.length === 0) {
+          assigned = db.projects.filter((p) => p.domainId === u.domainId && p.assignedDefault).slice(0, 4);
+        }
         const submittedCount = assigned.filter(
           (p) => u.projectSubmissions?.[p.id]?.githubUrl && u.projectSubmissions?.[p.id]?.pagesUrl
         ).length;
@@ -296,6 +313,73 @@ router.post("/certificates/:userId/issue", async (req, res) => {
     res.json({ ok: true, user: result.user });
   } catch {
     res.status(500).json({ error: "Failed to approve certificate." });
+  }
+});
+
+router.post("/certificates/:userId/upload", (req, res) => {
+  certUpload.single("certificateFile")(req, res, async (err) => {
+    if (err) {
+      return res.status(400).json({ error: err.message || "Certificate upload failed." });
+    }
+    if (!req.file) {
+      return res.status(400).json({ error: "Please select a certificate image or PDF file." });
+    }
+
+    try {
+      const userId = sanitizeString(req.params.userId, 64);
+      const safeName = sanitizeString(path.basename(req.file.originalname || "certificate.png"), 120);
+      const mimeType = req.file.mimetype || "image/png";
+      const dataUrl = `data:${mimeType};base64,${req.file.buffer.toString("base64")}`;
+
+      const result = await updateDb((db) => {
+        const user = db.users.find((u) => u.id === userId && u.role === "user");
+        if (!user) return { status: 404, error: "Intern not found." };
+
+        const suffix = crypto.randomBytes(3).toString("hex").toUpperCase();
+        user.certificate = {
+          ...(user.certificate || {}),
+          approvedByAdmin: true,
+          approvedAt: user.certificate?.approvedAt || new Date().toISOString(),
+          claimed: true,
+          claimedAt: user.certificate?.claimedAt || new Date().toISOString(),
+          certificateId: user.certificate?.certificateId || user.internCode || `WLD-2027-${suffix}`,
+          deliveries: { email: true, whatsapp: true, web: true },
+          uploadedCert: {
+            originalName: safeName,
+            mimeType,
+            dataUrl,
+            uploadedAt: new Date().toISOString()
+          }
+        };
+
+        db.deliveryLogs.push({
+          id: crypto.randomUUID(),
+          userId: user.id,
+          certificateId: user.certificate.certificateId,
+          channels: ["website", "email", "whatsapp"],
+          approvedByAdmin: true,
+          customCertificate: safeName,
+          timestamp: new Date().toISOString()
+        });
+
+        return { status: 200, user: toSafeUser(user) };
+      });
+
+      if (result.status !== 200) return res.status(result.status).json({ error: result.error });
+      res.json({ ok: true, user: result.user });
+    } catch {
+      res.status(500).json({ error: "Failed to save uploaded certificate." });
+    }
+  });
+});
+
+router.get("/backup", async (_req, res) => {
+  try {
+    const db = await getDb();
+    res.setHeader("Content-Disposition", `attachment; filename="wildarion-backup-${Date.now()}.json"`);
+    res.json(db);
+  } catch {
+    res.status(500).json({ error: "Failed to export backup." });
   }
 });
 
