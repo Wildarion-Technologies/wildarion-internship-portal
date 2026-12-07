@@ -261,6 +261,17 @@ export const INITIAL_CREDENTIALS_MANIFEST = [
     phone: "",
     domainId: "ui-ux",
     trackNumber: 5
+  },
+  {
+    role: "user",
+    internCode: "WLA2620SP",
+    username: "WLA2620SP",
+    password: "Saran@122$",
+    fullName: "SARANDEEP M",
+    email: "",
+    phone: "",
+    domainId: "ui-ux",
+    trackNumber: 6
   }
 ];
 
