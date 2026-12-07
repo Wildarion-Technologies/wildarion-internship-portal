@@ -38,7 +38,7 @@ async function runTests() {
     const ov0 = await (await fetch(`${baseUrl}/api/admin/overview`, {
       headers: { Authorization: `Bearer ${adminToken}` }
     })).json();
-    assert.strictEqual(ov0.interns.length, 8);
+    assert.strictEqual(ov0.interns.length, 9);
     assert.strictEqual(ov0.projectsCount, 72);
 
     // 4. Admin creates an intern dynamically
