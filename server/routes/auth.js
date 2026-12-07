@@ -32,8 +32,12 @@ router.post("/login", loginLimiter, async (req, res) => {
     }
 
     const db = await getDb();
-    const user = db.users.find((u) => u.username.toLowerCase() === username.toLowerCase());
-    if (!user || !verifyPassword(password, user.salt, user.passwordHash)) {
+    const user = db.users.find(
+      (u) =>
+        u.username.toLowerCase() === username.toLowerCase() &&
+        verifyPassword(password, u.salt, u.passwordHash)
+    );
+    if (!user) {
       return res.status(401).json({ error: "Invalid username or password." });
     }
 

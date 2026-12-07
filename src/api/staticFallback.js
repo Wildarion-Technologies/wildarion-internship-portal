@@ -10,7 +10,8 @@ const SEED_USERS = [
   { id: "usr_intern_4", internCode: "WLA2616NR", username: "WLA2616NR", password: "Navin@115$", fullName: "S. NAVIN KUMAR", role: "user", domainId: "ui-ux", trackNumber: 1 },
   { id: "usr_intern_5", internCode: "WLA2611AA", username: "WLA2611AA", password: "Arul@115$", fullName: "ARUL LINTA A", role: "user", domainId: "mobile", trackNumber: 1 },
   { id: "usr_intern_6", internCode: "WLA2615AA", username: "WLA2615AA", password: "Aasikka@113$", fullName: "AASIKKA S", role: "user", domainId: "fullstack", trackNumber: 3 },
-  { id: "usr_intern_7", internCode: "WLA2617SH", username: "WLA2617SH", password: "Sarvesh@112$", fullName: "SARVESH S", role: "user", domainId: "fullstack", trackNumber: 2 }
+  { id: "usr_intern_7", internCode: "WLA2617SH", username: "WLA2617SH", password: "Sarvesh@112$", fullName: "SARVESH S", role: "user", domainId: "fullstack", trackNumber: 2 },
+  { id: "usr_intern_8", internCode: "WLA2617SH", username: "WLA2617SH", password: "Prabu@112$", fullName: "PRABHU SARAVANAN", role: "user", domainId: "fullstack", trackNumber: 3 }
 ];
 
 const DOMAINS = [
